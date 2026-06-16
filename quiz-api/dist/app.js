@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const cors_1 = __importDefault(require("cors"));
+const question_route_1 = __importDefault(require("./routes/question.route"));
+const response_route_1 = __importDefault(require("./routes/response.route"));
+const test_route_1 = __importDefault(require("./routes/test.route"));
+const app = (0, express_1.default)();
+app.use((0, cors_1.default)());
+app.use(express_1.default.json());
+const questionRoute = new question_route_1.default();
+const responseRoute = new response_route_1.default();
+const testRoute = new test_route_1.default();
+app.use("/api", questionRoute.router);
+app.use("/api", responseRoute.router);
+app.use("/api", testRoute.router);
+exports.default = app;
