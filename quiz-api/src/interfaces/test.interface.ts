@@ -1,19 +1,5 @@
-import { Question } from "./question.interface";
-
-export interface Section {
-  id: string;
-  title: string;
-
-  negative_marking: boolean;
-
-  negative_marks_per_wrong?: number;
-
-  questions: Question[];
-}
-
-export interface TestData {
-  id: string;
-
+export interface Test {
+  _id?: string;
   title: string;
 
   duration_minutes: number;
@@ -22,13 +8,8 @@ export interface TestData {
 
   instructions: string;
 
-  sections: Section[];
-}
+  questionIds: string[];
 
-export interface Test {
-  _id?: string;
-
-  test: TestData;
-
-  __v?: number;
+  cutoffLabel: string;
+  cutoffThreshold: number;
 }

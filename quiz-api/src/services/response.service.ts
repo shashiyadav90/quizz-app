@@ -3,14 +3,13 @@ import TestModel from "../models/test.model";
 import QuestionModel from "../models/question.model";
 
 class ResponseService {
-
   public async submitResponse(
-    userId: string,
+    studentId: string,
     testId: string,
     questionId: string,
-    selectedAnswer: string
+    selectedAnswer: string,
+    timeTakenSec: number,
   ) {
-
     // Check if test exists
     const test = await TestModel.findById(testId);
 
@@ -25,57 +24,45 @@ class ResponseService {
       throw new Error("Question not found");
     }
 
-    // Validate question belongs to test
-    const questionIds = (test as any).questionIds || [];
-
-    const questionExistsInTest = questionIds.some(
-      (id: any) => id.toString() === questionId
-    );
+    const questionExistsInTest = test.questionIds.includes(questionId);
 
     if (!questionExistsInTest) {
-      throw new Error(
-        "Question does not belong to this test"
-      );
+      throw new Error("Question does not belong to this test");
     }
 
     // Check answer
-    const isCorrect =
-      question.correct_option === selectedAnswer;
+    const isCorrect = question.correct_option === selectedAnswer;
 
     // Save response
-    const savedResponse =
-      await ResponseModel.create({
-        userId,
-        testId,
-        questionId,
-        selectedAnswer,
-        isCorrect,
-      });
+    const savedResponse = await ResponseModel.create({
+      studentId,
+      testId,
+      questionId,
+      selectedAnswer,
+      section: question.section,
+      topic: question.topic,
+      difficulty: question.difficulty,
+      timeTakenSec,
+      isCorrect,
+    });
 
     return {
       message: "Response submitted successfully",
       savedResponse,
       isCorrect,
-      correctAnswer:
-        question.correct_option,
+      correctAnswer: question.correct_option,
     };
   }
 
-  public async getScore(userId: string) {
+  public async getScore(studentId: string) {
+    const responses = await ResponseModel.find({ studentId });
 
-    const responses =
-      await ResponseModel.find({ userId });
+    const totalQuestions = responses.length;
 
-    const totalQuestions =
-      responses.length;
-
-    const score =
-      responses.filter(
-        response => response.isCorrect
-      ).length;
+    const score = responses.filter((response) => response.isCorrect).length;
 
     return {
-      userId,
+      studentId,
       totalQuestions,
       score,
     };

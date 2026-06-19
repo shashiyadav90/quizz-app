@@ -1,13 +1,21 @@
 export interface Response {
   _id?: string;
 
-  userId: string;
+  studentId: string;
 
   testId: string;
 
   questionId: string;
 
+  section: string;
+
+  topic: string;
+
+  difficulty: string;
+
   selectedAnswer: string;
+
+  timeTakenSec: number;
 
   isCorrect: boolean;
 

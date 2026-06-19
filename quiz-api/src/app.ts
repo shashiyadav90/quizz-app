@@ -1,7 +1,8 @@
-import express, { Application } from "express";
+import express, { Application, NextFunction, Request, Response } from "express";
 import AdminRoute from "./routes/admin.route";
 import AttemptRoute from "./routes/attempt.route";
 import cors from "cors";
+import { HttpException } from "./exceptions/HttpException";
 
 import QuestionRoute from "./routes/question.route";
 import ResponseRoute from "./routes/response.route";
@@ -27,5 +28,12 @@ app.use("/api", responseRoute.router);
 app.use("/api", testRoute.router);
 app.use("/api", adminRoute.router);
 app.use("/api", attemptRoute.router);
+
+app.use(
+  (err: HttpException, req: Request, res: Response, next: NextFunction) => {
+    const status = err.status || 500;
+    res.status(status).json({ message: err.message || "Internal Server Error" });
+  }
+);
 
 export default app;

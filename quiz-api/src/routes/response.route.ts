@@ -13,12 +13,12 @@ class ResponseRoute {
   private initializeRoutes(): void {
     this.router.post(
       `${this.path}/submit`,
-      this.responseController.submitResponse
+      this.responseController.submitResponse,
     );
 
     this.router.get(
-      `${this.path}/score/:userId`,
-      this.responseController.checkScore
+      `${this.path}/score/:studentId`,
+      this.responseController.checkScore,
     );
   }
 }

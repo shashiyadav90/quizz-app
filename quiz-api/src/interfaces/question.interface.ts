@@ -23,10 +23,13 @@ export interface Question {
   id: string;
   type: string;
   category: string;
+  section: string;
+  topic: string;
   difficulty: string;
 
   marks: number;
   time_suggested_seconds: number;
+  benchmarkTimeSec: number;
 
   question_text: string;
 
