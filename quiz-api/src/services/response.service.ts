@@ -10,15 +10,22 @@ class ResponseService {
     selectedAnswer: string,
     timeTakenSec: number,
   ) {
-    // Check if test exists
-    const test = await TestModel.findById(testId);
+    console.log("========== DEBUG ==========");
+    console.log("Incoming Test ID:", testId);
+    console.log("Incoming Question ID:", questionId);
+
+    const allTests = await TestModel.find();
+    console.log("ALL TESTS:", JSON.stringify(allTests, null, 2));
+
+    const test = await TestModel.findOne({_id: testId,});
+    console.log("FOUND TEST:", test);
 
     if (!test) {
       throw new Error("Test not found");
     }
 
-    // Check if question exists
-    const question = await QuestionModel.findById(questionId);
+    const question = await QuestionModel.findOne({_id: questionId,});
+    console.log("FOUND QUESTION:", question);
 
     if (!question) {
       throw new Error("Question not found");
@@ -26,14 +33,14 @@ class ResponseService {
 
     const questionExistsInTest = test.questionIds.includes(questionId);
 
+    console.log("Question Exists:", questionExistsInTest);
+
     if (!questionExistsInTest) {
       throw new Error("Question does not belong to this test");
     }
 
-    // Check answer
     const isCorrect = question.correct_option === selectedAnswer;
 
-    // Save response
     const savedResponse = await ResponseModel.create({
       studentId,
       testId,
@@ -57,14 +64,10 @@ class ResponseService {
   public async getScore(studentId: string) {
     const responses = await ResponseModel.find({ studentId });
 
-    const totalQuestions = responses.length;
-
-    const score = responses.filter((response) => response.isCorrect).length;
-
     return {
       studentId,
-      totalQuestions,
-      score,
+      totalQuestions: responses.length,
+      score: responses.filter((r) => r.isCorrect).length,
     };
   }
 }
