@@ -20,7 +20,10 @@ class AttemptService {
     }
 
     const questionsAnswered = responses.length;
-    const totalQuestions = test.questionIds.length;
+
+    console.log("TEST DATA:", JSON.stringify(test, null, 2));
+    const questionIds = test.questionIds || [];
+    const totalQuestions = questionIds.length;
     if (totalQuestions === 0) {
       throw new HttpException(400, "Test has no questions");
     }
